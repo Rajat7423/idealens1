@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDEALENS — Idea Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">◈</span><span>IDEA<span class="brand-light">LENS</span><small>IDEA INTELLIGENCE</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav active" href="/"><span>⌂</span> Overview</a>
+    <a class="nav" href="#analyzer"><span>✳</span> Idea analyzer</a>
+    <a class="nav" href="#results"><span>▤</span> Reports</a>
+    <div class="side-label second">YOUR SPACE</div>
+    <div class="history-title">Recent analyses</div>
+    <div id="historyList" class="history-list"><span class="muted small">Your analyses will appear here.</span></div>
+    <div class="sidebar-bottom"><div class="avatar">IL</div><div><b>Idea Explorer</b><small>Founder workspace</small></div><span class="online"></span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-right"><span class="status-dot"></span> SYSTEM ONLINE <div class="top-avatar">R</div></div></header>
+    <section class="hero">
+      <div class="eyebrow"><span class="spark">✦</span> THINK BIGGER. BUILD SMARTER.</div>
+      <h1>Every great idea<br>deserves a <em>clearer lens.</em></h1>
+      <p class="hero-copy">Turn raw thoughts into actionable startup intelligence. Evaluate your concept, uncover blind spots, and find your next move.</p>
+      <a class="primary-btn" href="#analyzer">Analyze an idea <span>↗</span></a>
+      <div class="hero-orbit"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core"><span>◈</span></div><i class="orb-dot dot-one"></i><i class="orb-dot dot-two"></i><i class="orb-dot dot-three"></i></div>
+      <div class="hero-index">01 <span>—</span> IDEA TO IMPACT</div>
+    </section>
+
+    <section class="metrics">
+      <div class="metric-card"><div class="metric-icon purple">✳</div><div><small>ANALYSIS ENGINE</small><b>Multi-factor</b><span>Idea evaluation</span></div></div>
+      <div class="metric-card"><div class="metric-icon blue">⌁</div><div><small>INSIGHT LAYERS</small><b>4 dimensions</b><span>Scored independently</span></div></div>
+      <div class="metric-card"><div class="metric-icon green">↗</div><div><small>OUTPUT</small><b>Action plan</b><span>Clear next steps</span></div></div>
+    </section>
+
+    <section class="analyzer-section" id="analyzer">
+      <div class="section-heading"><div><div class="eyebrow">THE IDEA LAB</div><h2>Put your idea under the lens.</h2><p>Describe the problem, your solution, and who it helps.</p></div><div class="step-pill"><span>01</span> INPUT <i></i><span>02</span> INSIGHTS</div></div>
+      <div class="analyzer-card">
+        <div class="input-head"><label for="ideaInput">YOUR STARTUP IDEA</label><span class="live-tag"><i></i> READY TO ANALYZE</span></div>
+        <textarea id="ideaInput" placeholder="Example: An AI-powered platform that helps college students discover internships by matching their skills with relevant opportunities, generating personalized learning paths, and tracking application progress..."></textarea>
+        <div class="input-foot"><span><span id="charCount">0</span> characters · Be as detailed as possible</span><button id="analyzeBtn" class="analyze-btn">Run analysis <span>↗</span></button></div>
+        <div id="error" class="error"></div>
+      </div>
+    </section>
+
+    <section id="results" class="results-section hidden">
+      <div class="section-heading"><div><div class="eyebrow">YOUR INTELLIGENCE REPORT</div><h2>Here's what we see.</h2><p>A structured first look at your concept.</p></div><span class="report-label">● ANALYSIS COMPLETE</span></div>
+      <div class="result-grid">
+        <div class="score-card"><div class="score-top"><span>IDEA POTENTIAL SCORE</span><span class="tiny-chip">BETA ASSESSMENT</span></div><div class="score-wrap"><div class="score-ring" id="scoreRing"><div><strong id="overall">--</strong><small>/ 100</small></div></div><div><h3 id="verdict">Promising concept</h3><p>Overall concept signal</p></div></div><div class="score-note">A directional score based on the details you provided.</div></div>
+        <div class="dimension-card"><div class="card-title">DIMENSION BREAKDOWN <span>↗</span></div><div id="scoreRows"></div></div>
+      </div>
+      <div class="insight-grid">
+        <div class="insight-card"><div class="card-title"><span class="bullet green-b"></span> WHAT'S WORKING</div><ul id="strengths"></ul></div>
+        <div class="insight-card"><div class="card-title"><span class="bullet orange-b"></span> BLIND SPOTS</div><ul id="weaknesses"></ul></div>
+      </div>
+      <div class="insight-grid lower">
+        <div class="insight-card"><div class="card-title"><span class="bullet purple-b"></span> YOUR NEXT MOVES</div><ol id="roadmap"></ol></div>
+        <div class="insight-card"><div class="card-title"><span class="bullet blue-b"></span> SUGGESTED TECH STACK</div><div id="stack" class="stack-list"></div></div>
+      </div>
+      <div class="disclaimer" id="disclaimer"></div>
+    </section>
+    <footer><span>◈ IDEALENS</span><span>BUILT FOR THE NEXT GENERATION OF BUILDERS</span><span>© 2026</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
