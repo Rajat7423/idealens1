@@ -5,7 +5,7 @@
 <title>IDEALENS — Idea Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -16,6 +16,7 @@
     <a class="nav active" href="/"><span>⌂</span> Overview</a>
     <a class="nav" href="#analyzer"><span>✳</span> Idea analyzer</a>
     <a class="nav" href="#results"><span>▤</span> Reports</a>
+    <a class="nav" href="#toolkit"><span>⌘</span> Founder toolkit</a>
     <div class="side-label second">YOUR SPACE</div>
     <div class="history-title">Recent analyses</div>
     <div id="historyList" class="history-list"><span class="muted small">Your analyses will appear here.</span></div>
@@ -65,8 +66,17 @@
       </div>
       <div class="disclaimer" id="disclaimer"></div>
     </section>
+    <section id="toolkit" class="toolkit-section">
+      <div class="section-heading"><div><div class="eyebrow">THE FOUNDER TOOLKIT</div><h2>Turn an idea into a testable plan.</h2><p>Practical planning tools. Results are drafts based on your inputs.</p></div></div>
+      <div class="tool-tabs" role="tablist"><button class="tool-tab active" data-panel="competitors">Market & competitors</button><button class="tool-tab" data-panel="calculator">Business calculator</button><button class="tool-tab" data-panel="pitch">Pitch outline</button><button class="tool-tab" data-panel="roadmap">30-day roadmap</button><button class="tool-tab" data-panel="mentor">Startup mentor</button></div>
+      <section class="tool-panel" id="panel-competitors"><div class="tool-card"><h3>Compare alternatives</h3><p>Add competitors or workarounds you already know. We’ll prepare a comparison checklist without inventing market research.</p><label>Names, separated by commas</label><input id="competitorInput" placeholder="e.g. spreadsheets, Acme, manual process"><button class="analyze-btn" data-action="competitors">Build comparison <span>↗</span></button><div class="tool-output" id="competitorOutput"></div></div></section>
+      <section class="tool-panel hidden" id="panel-calculator"><div class="tool-card"><h3>Monthly break-even estimate</h3><p>Enter simple unit economics to estimate the monthly customer count needed to cover fixed costs.</p><div class="field-row"><label>Fixed monthly costs<input id="fixedCost" type="number" min="0" value="50000"></label><label>Price per customer / month<input id="unitPrice" type="number" min="0" value="999"></label><label>Variable cost per customer<input id="unitCost" type="number" min="0" value="199"></label></div><button class="analyze-btn" data-action="calculator">Calculate <span>↗</span></button><div class="tool-output" id="calculatorOutput"></div></div></section>
+      <section class="tool-panel hidden" id="panel-pitch"><div class="tool-card"><h3>9-slide pitch outline</h3><p>Generate a useful first draft from the analyzed idea. Add your initial target customer.</p><label>First target customer<input id="pitchAudience" placeholder="e.g. independent neighborhood clinics"></label><button class="analyze-btn" data-action="pitch">Generate outline <span>↗</span></button><div class="tool-output" id="pitchOutput"></div></div></section>
+      <section class="tool-panel hidden" id="panel-roadmap"><div class="tool-card"><h3>Four-week validation plan</h3><p>A practical path from customer discovery to a decision, using your analyzed concept.</p><button class="analyze-btn" data-action="roadmap">Build roadmap <span>↗</span></button><div class="tool-output" id="roadmapOutput"></div></div></section>
+      <section class="tool-panel hidden" id="panel-mentor"><div class="tool-card"><h3>Ask the startup mentor</h3><p>Offline guidance is always available. Set OPENAI_API_KEY in Render to enable tailored AI replies.</p><label>Your question<textarea id="mentorQuestion" class="compact-input" placeholder="What should I test before building the full app?"></textarea></label><button class="analyze-btn" data-action="mentor">Ask mentor <span>↗</span></button><div class="tool-output" id="mentorOutput"></div></div></section>
+    </section>
     <footer><span>◈ IDEALENS</span><span>BUILT FOR THE NEXT GENERATION OF BUILDERS</span><span>© 2026</span></footer>
   </main>
 </div>
-<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="/app.js"></script>
 </body></html>
