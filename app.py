@@ -60,7 +60,7 @@ def romanize_hinglish(value):
     consonants = {"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f"}
     vowels = {"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o"}
     matras = {"ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o"}
-    nukta_sounds = {"क":"q","ख":"kh","ग":"gh","ज":"z","ड":"r","ढ":"rh","फ":"f"}
+    nukta_sounds = {"क":"q","ख":"kh","ग":"gh","ज":"z","ड":"d","ढ":"dh","फ":"f"}
     def convert_token(token):
         out=[]; i=0; inherent=False
         while i < len(token):
@@ -74,6 +74,8 @@ def romanize_hinglish(value):
                     out.append(matras[token[next_index]]); inherent=False; i=next_index
                 elif next_index < len(token) and token[next_index] == "्":
                     inherent=False; i=next_index
+                else:
+                    out.append("a")
             elif ch in vowels:
                 out.append(vowels[ch]); inherent=False
             elif ch in ("ं","ँ"):
