@@ -14,6 +14,7 @@
     <a class="brand" href="/"><span class="brand-mark">◈</span><span>IDEA<span class="brand-light">LENS</span><small>IDEA INTELLIGENCE</small></span></a>
     <div class="side-label">WORKSPACE</div>
     <a class="nav active" href="/"><span>⌂</span> Overview</a>
+    <a class="nav" href="#blueprint"><span>▣</span> My full roadmap</a>
     <a class="nav" href="#generator"><span>✦</span> Idea generator</a>
     <a class="nav" href="#analyzer"><span>✳</span> Idea analyzer</a>
     <a class="nav" href="#results"><span>▤</span> Reports</a>
@@ -41,6 +42,22 @@
       <div class="metric-card"><div class="metric-icon purple">✳</div><div><small>ANALYSIS ENGINE</small><b>Multi-factor</b><span>Idea evaluation</span></div></div>
       <div class="metric-card"><div class="metric-icon blue">⌁</div><div><small>INSIGHT LAYERS</small><b>4 dimensions</b><span>Scored independently</span></div></div>
       <div class="metric-card"><div class="metric-icon green">↗</div><div><small>OUTPUT</small><b>Action plan</b><span>Clear next steps</span></div></div>
+    </section>
+
+    <section class="analyzer-section" id="blueprint">
+      <div class="section-heading"><div><div class="eyebrow">YOUR IDEA, MADE PRACTICAL</div><h2>Tell us exactly what you want to build.</h2><p>Robot factory, machine, café — get a simple, specific first roadmap with real reference photos.</p></div></div>
+      <div class="analyzer-card blueprint-input-card">
+        <div class="input-head"><label for="businessGoal">WHAT DO YOU WANT TO BUILD OR OPEN?</label><span class="live-tag"><i></i> STEP-BY-STEP PLAN</span></div>
+        <textarea id="businessGoal" placeholder="Example: I want to start a small business making robots that help farms spray crops. Or: I want to open a cozy café near my college."></textarea>
+        <div class="field-row blueprint-fields">
+          <label>Your city / country<input id="blueprintLocation" placeholder="For local context (optional)"></label>
+          <label>Budget you can start with<input id="blueprintBudget" placeholder="Example: ₹2 lakh (optional)"></label>
+          <label>Your experience<select id="blueprintExperience"><option>Beginner</option><option>Some experience</option><option>Experienced</option></select></label>
+        </div>
+        <div class="input-foot"><span>We’ll start with a small test and show what to buy, what to check, and what can go wrong.</span><button id="blueprintBtn" class="analyze-btn">Make my roadmap <span>↗</span></button></div>
+        <div id="blueprintError" class="error" role="alert"></div>
+      </div>
+      <div id="blueprintResults" class="blueprint-results hidden" aria-live="polite"></div>
     </section>
 
     <section class="analyzer-section" id="generator">

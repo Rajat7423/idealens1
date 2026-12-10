@@ -4,6 +4,7 @@ A responsive startup planning workspace built with Flask.
 
 ## Features
 - Idea generator tailored to category, industry, location, budget, skills, customers, channel and experience; generates three concepts and supports saved favorites
+- Goal-specific startup roadmap for robotics, machine-making, cafes and other ideas, with real Unsplash reference photos, equipment checklist, staged launch plan, money basics, risks and first actions
 - Simple English, Hindi and Hinglish analysis, planning tools and mentor responses; language selection persists in the browser
 - Explainable, multi-factor idea assessment with strengths, blind spots and a validation plan
 - Competitor comparison checklist based on names supplied by the user (no fabricated live market data)
@@ -31,6 +32,8 @@ Open http://127.0.0.1:5000
 
 ## Languages
 Choose Simple English, हिन्दी or Hinglish from the header. Analysis findings, competitor prompts, pitch outlines, roadmaps, idea generation and mentor replies use the selected language. Favorites are stored in the current browser on that device; they are not synced across devices.
+
+The roadmap photographs are real Unsplash images used as visual references, with source and creator links shown in the app. They illustrate a type of business or equipment; they are not research about the user's local market. Planning costs are broad estimates and should be checked with local suppliers.
 
 ## Configuration
 - `SECRET_KEY`: set a long random value in production (Render generates one from the blueprint).
