@@ -442,11 +442,13 @@ def startup_blueprint():
             }
         }
         p = hotel_copy[lang]
-        sources = [
-            {"title":"FSSAI FoSCoS: hotel activity eligibility","url":"https://foscos.fssai.gov.in/search-eligibility/Reg","claim":"Check the current hotel/food-business category and eligibility for your exact activity before serving food."},
-            {"title":"CBIC: GST rates for accommodation services","url":"https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html","claim":"Official GST rate schedule. Accommodation and food treatment depends on the current rate entry and facts; confirm with an accountant."},
-            {"title":"Ministry of Tourism: hotel star classification","url":"https://www.tourism.gov.in/star-classification-hotels","claim":"Official hotel classification information. Star classification is separate from local building and operating approvals."}
-        ]
+        source_copy = {
+            "en":[("FSSAI FoSCoS: hotel food eligibility","Check the current hotel/food-business category for your exact activity before serving food."),("CBIC: GST for accommodation","Official GST schedule. Room and food tax treatment depends on current rules and your facts; confirm with an accountant."),("Ministry of Tourism: hotel star classification","Star classification is separate from local building and operating approvals.")],
+            "hi":[("FSSAI FoSCoS: होटल में खाने की पात्रता","खाना परोसने से पहले अपने काम के लिए अभी लागू होटल/खाद्य कारोबार की श्रेणी यहाँ जाँचें।"),("CBIC: होटल ठहरने पर GST","सरकारी GST सूची देखें। कमरे और खाने पर टैक्स आपके काम और मौजूदा नियमों पर निर्भर है; अकाउंटेंट से पुष्टि करें।"),("पर्यटन मंत्रालय: होटल स्टार वर्गीकरण","स्टार रेटिंग, स्थानीय बिल्डिंग और होटल चलाने की अनुमति से अलग है।")],
+            "hinglish":[("FSSAI FoSCoS: hotel food eligibility","Food serve karne se pehle apni exact activity ki current hotel/food business category yahan check karein."),("CBIC: hotel stay par GST","Official GST schedule check karein. Room aur food ka tax current rules aur aapke setup par depend karta hai; accountant se confirm karein."),("Ministry of Tourism: hotel star classification","Star rating local building aur hotel operating approvals se alag hai.")]
+        }
+        source_urls = ["https://foscos.fssai.gov.in/search-eligibility/Reg","https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html","https://www.tourism.gov.in/star-classification-hotels"]
+        sources = [{"title":title,"claim":claim,"url":url} for (title,claim),url in zip(source_copy[lang],source_urls)]
         result = {"title":goal,"summary":p["summary"],"what_this_means":p["intro"],"customer":p["customer"],"first_version":p["first"],"resources":p["resources"],"roadmap":p["roadmap"],"money_plan":p["money"],"risks":p["risks"],"growth":p["growth"],"first_3_actions":p["first3"],"images":BLUEPRINT_IMAGES["hotel"],"image_note":image_note[lang],"business_type":"hotel","language":lang,"mode":{"en":"Hotel and lodging starter roadmap","hi":"होटल शुरू करने का आसान रोडमैप","hinglish":"Hotel shuru karne ka simple roadmap"}[lang],"note":p["note"],"sources":sources}
         return jsonify(result)
     # Pharmacy is a regulated, location-sensitive business. Use a careful India-specific
