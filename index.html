@@ -61,20 +61,24 @@
     </section>
 
     <section class="analyzer-section" id="generator">
-      <div class="section-heading"><div><div class="eyebrow">START WITH A SPARK</div><h2>Find a business idea that fits you.</h2><p>Share a few details and get three practical starting concepts. Cost ranges are estimates.</p></div></div>
+      <div class="section-heading"><div><div class="eyebrow">START WITH A SPARK</div><h2>Find a business idea that fits you.</h2><p>Explore 39 ideas across food, farming, robotics, manufacturing, hotels, services and more. Filter by your skills and budget.</p></div></div>
       <div class="analyzer-card generator-card">
         <div class="field-row generator-fields">
           <label>Category<input id="genCategory" placeholder="e.g. food, education, services"></label>
           <label>Industry<input id="genIndustry" placeholder="e.g. local retail, healthcare"></label>
           <label>Location<input id="genLocation" placeholder="e.g. Pune, India"></label>
-          <label>Available budget<input id="genBudget" placeholder="e.g. ₹50,000"></label>
+          <label>Budget for first test<input id="genBudget" placeholder="e.g. ₹50,000"></label>
           <label>Your skills<input id="genSkills" placeholder="e.g. baking, sales, design"></label>
           <label>Target customers<input id="genCustomers" placeholder="e.g. college students"></label>
           <label>Online or offline<select id="genMode"><option>Either</option><option>Online</option><option>Offline</option></select></label>
           <label>Experience<select id="genExperience"><option>Beginner</option><option>Some experience</option><option>Experienced</option></select></label>
         </div>
-        <div class="input-foot"><span>Generate several options, then save the ones you want to explore.</span><button id="generateBtn" class="analyze-btn">Generate ideas <span>↗</span></button></div>
+        <div class="idea-shortcuts" aria-label="Browse idea categories">
+          <button type="button" data-idea-filter="robotics">🤖 Robotics & machines</button><button type="button" data-idea-filter="food">🍲 Food</button><button type="button" data-idea-filter="agriculture">🌱 Agriculture</button><button type="button" data-idea-filter="hospitality">🏨 Hotels & stays</button><button type="button" data-idea-filter="manufacturing">⚙️ Manufacturing</button><button type="button" data-idea-filter="services">🛠 Local services</button><button type="button" data-idea-filter="education">📚 Education</button><button type="button" data-idea-filter="sustainability">♻️ Sustainability</button>
+        </div>
+        <div class="input-foot"><span id="ideaBankHint">Pick a category or enter your budget and skills. You can browse without filling anything.</span><button id="generateBtn" class="analyze-btn">Show ideas <span>↗</span></button></div>
         <div id="generatorError" class="error" role="alert"></div><div id="generatedIdeas" class="generated-ideas"></div>
+        <p id="ideaBankNote" class="idea-bank-note"></p><button type="button" id="moreIdeasBtn" class="more-ideas hidden">Show 6 more ideas</button>
       </div>
     </section>
 

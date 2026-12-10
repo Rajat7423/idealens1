@@ -1,6 +1,7 @@
 from flask import Flask, render_template_string, request, jsonify, session, send_from_directory
 from datetime import datetime
 import os, re, json, uuid, math, urllib.request, urllib.error
+from idea_bank import IDEA_BANK
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = os.environ.get("SECRET_KEY", "idealens-dev-secret-change-me")
@@ -304,45 +305,48 @@ def generate_ideas():
         "category": 100, "industry": 100, "location": 120, "budget": 60,
         "skills": 250, "customers": 180, "mode": 30, "experience": 30
     }.items()}
-    if not any(fields[k] for k in ("category", "industry", "skills", "customers")):
-        return jsonify({"error": "Add a category, industry, skill or target customer to tailor your ideas."}), 400
-    labels = {"en": ["Problem", "Solution", "Target customers", "Why choose it", "What you need", "Startup cost", "How it earns", "Difficulty", "Growth opportunity"],
-              "hi": ["समस्या", "हल", "ग्राहक", "इसे क्यों चुनें", "ज़रूरी चीज़ें", "शुरुआती खर्च", "कमाई का तरीका", "कठिनाई", "बढ़ने का मौका"],
-              "hinglish": ["Problem", "Solution", "Target customers", "Aapko kyun chunein", "Kya chahiye", "Starting cost", "Earning kaise", "Difficulty", "Growth chance"]}[lang]
-    prompt = f"Generate exactly 3 realistic early-stage business ideas as a JSON object with an 'ideas' array. Each idea has keys title, problem, solution, target_audience, usp, resources (array), startup_cost, revenue_model, difficulty, growth_opportunities. Answer in { {'en':'simple English','hi':'Hindi','hinglish':'Hinglish'}[lang] }. Use beginner-friendly words, Indian rupees when location is India, approximate cost ranges, and label estimates as estimates. Never claim current market facts. Inputs: {json.dumps(fields, ensure_ascii=False)}"
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if api_key:
-        try:
-            payload = json.dumps({"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), "messages": [{"role":"system", "content":"You create practical small business concepts. Return only valid JSON."}, {"role":"user", "content":prompt}], "temperature":0.7, "response_format":{"type":"json_object"}}).encode()
-            req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=payload, headers={"Authorization": f"Bearer {api_key}", "Content-Type":"application/json"})
-            with urllib.request.urlopen(req, timeout=30) as response:
-                content = json.loads(response.read())["choices"][0]["message"]["content"]
-            result = json.loads(content)
-            ideas = result.get("ideas", []) if isinstance(result, dict) else result
-            if isinstance(ideas, list) and ideas:
-                return jsonify({"ideas": ideas[:3], "mode":"AI generated", "language":lang})
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError):
-            pass
-    # A transparent starter set when no AI key is configured. Costs are broad estimates, not quotes.
-    topic = fields["category"] or fields["industry"] or (fields["skills"].split(",")[0] if fields["skills"] else "local services")
-    customer = fields["customers"] or ("nearby households" if fields["mode"] != "Online" else "small online sellers")
-    loc = f" in {fields['location']}" if fields["location"] else ""
-    budget = fields["budget"] or "a small starter budget"
-    templates = {
-        "en": [(f"{topic} starter service", f"{customer} need a simpler way to handle {topic.lower()} tasks{loc}.", f"Offer a focused {topic.lower()} service, starting manually before building software.", ["A narrow service package", "A simple booking or order form", "A small pilot with 5 customers"], "₹10,000–₹60,000 estimate", "Charge per service or monthly package", "Low to medium", "Add repeat plans, referrals and nearby service areas"),
-                (f"{topic} learning kit", f"Beginners in {topic.lower()} find it hard to know what to practice first.", "Sell a guided starter kit or short workshop with practical tasks.", ["A small curriculum or kit", "One sample lesson", "Feedback from 5 learners"], "₹5,000–₹40,000 estimate", "Sell kits, workshops or group sessions", "Low", "Create advanced kits and partner with local groups"),
-                (f"{topic} support for small teams", f"Small teams lack time or know-how for routine {topic.lower()} work.", "Provide a fixed-scope monthly support service and track the result.", ["A clear service checklist", "Basic tools you already know", "Two trial clients"], "₹15,000–₹80,000 estimate", "Monthly retainer or one-time setup fee", "Medium", "Train helpers and standardize repeat work")],
-        "hi": [(f"{topic} की शुरुआती सेवा", f"{customer} को{loc} {topic} का काम आसान करने का तरीका चाहिए।", f"{topic} की एक खास सेवा से शुरू करें; पहले काम हाथ से करें, बाद में सॉफ्टवेयर बनाएं।", ["एक सीमित सेवा पैकेज", "साधारण बुकिंग या ऑर्डर फॉर्म", "5 ग्राहकों के साथ छोटा परीक्षण"], "अनुमानित ₹10,000–₹60,000", "हर सेवा या मासिक पैकेज का शुल्क", "कम से मध्यम", "दोहराए जाने वाले पैकेज, रेफ़रल और आसपास के इलाकों तक बढ़ाएं"),
-              (f"{topic} सीखने की किट", f"{topic} सीखने वालों को समझ नहीं आता कि अभ्यास कहाँ से शुरू करें।", "काम के छोटे अभ्यासों वाली शुरुआती किट या कार्यशाला बेचें।", ["छोटा पाठ्यक्रम या किट", "एक नमूना पाठ", "5 सीखने वालों से प्रतिक्रिया"], "अनुमानित ₹5,000–₹40,000", "किट, कार्यशाला या समूह सत्र बेचें", "कम", "उन्नत किट बनाएं और स्थानीय समूहों से जुड़ें"),
-              (f"छोटी टीमों के लिए {topic} सहायता", f"छोटी टीमों के पास रोज़ के {topic} काम के लिए समय या जानकारी कम है।", "तय काम वाली मासिक सहायता दें और उसका नतीजा मापें।", ["काम की साफ़ सूची", "पहले से आने वाले साधारण औज़ार", "दो परीक्षण ग्राहक"], "अनुमानित ₹15,000–₹80,000", "मासिक शुल्क या एक बार सेटअप शुल्क", "मध्यम", "सहायक रखें और दोहराए जाने वाले काम की प्रक्रिया बनाएं")],
-        "hinglish": [(f"{topic} starter service", f"{customer} ko{loc} {topic} tasks handle karne ka simple tareeka chahiye.", f"{topic} ki focused service se start karein; pehle manually deliver karein, baad mein software banayein.", ["Narrow service package", "Simple booking/order form", "5 customers ke saath pilot"], "₹10,000–₹60,000 estimate", "Per service ya monthly package charge", "Low to medium", "Repeat plans, referrals aur nearby areas add karein"),
-                     (f"{topic} learning kit", f"{topic} beginners ko samajhna mushkil hota hai ki practice kahan se shuru karein.", "Practical tasks ke saath starter kit ya short workshop sell karein.", ["Small curriculum ya kit", "Ek sample lesson", "5 learners ka feedback"], "₹5,000–₹40,000 estimate", "Kits, workshops ya group sessions sell karein", "Low", "Advanced kits banayein aur local groups ke saath partner karein"),
-                     (f"Small teams ke liye {topic} support", f"Small teams ke paas routine {topic} work ke liye time ya know-how kam hai.", "Fixed-scope monthly support dein aur result track karein.", ["Clear service checklist", "Known basic tools", "Do trial clients"], "₹15,000–₹80,000 estimate", "Monthly retainer ya one-time setup fee", "Medium", "Helpers train karein aur repeat process standardize karein")]
-    }
-    ideas=[]
-    for title, problem, solution, resources, cost, revenue, difficulty, growth in templates[lang]:
-        ideas.append({"title":title,"problem":problem,"solution":solution,"target_audience":customer,"usp":solution,"resources":resources,"startup_cost":cost,"revenue_model":revenue,"difficulty":difficulty,"growth_opportunities":growth})
-    return jsonify({"ideas":ideas,"mode":"Starter ideas (AI key not configured)","language":lang,"note":"These are starting concepts and broad cost estimates. Validate with local customers and suppliers."})
+    def words(value):
+        return [t for t in re.findall(r"[a-z0-9]+", value.lower()) if len(t) > 2 and t not in {"and", "the", "for", "with", "online", "offline", "business", "local"}]
+    category_tokens = words(fields["category"] + " " + fields["industry"])
+    profile_tokens = words(fields["skills"] + " " + fields["customers"])
+    mode = fields["mode"].lower()
+    def budget_value(value):
+        match = re.search(r"(\d+(?:\.\d+)?)\s*(lakh|lac|lakhs|lacs|l|k|thousand)?", value.lower().replace(",", ""))
+        if not match: return None
+        number = float(match.group(1)); unit = match.group(2) or ""
+        return int(number * (100000 if unit in ("lakh", "lac", "lakhs", "lacs", "l") else 1000 if unit in ("k", "thousand") else 1))
+    available = budget_value(fields["budget"])
+    scored = []
+    for item in IDEA_BANK:
+        localized = " ".join(str(item[key][lang]) for key in ("title", "problem", "solution", "audience", "usp", "needs", "revenue", "growth"))
+        searchable = " ".join((localized, item["keywords"], item["skills"], " ".join(item["tags"]))).lower()
+        category_hits = [token for token in category_tokens if token in searchable]
+        if category_tokens and not category_hits:
+            continue
+        score = len(category_hits) * 5 + sum(2 for token in profile_tokens if token in searchable)
+        if mode in ("online", "offline") and item["mode"].lower() not in (mode, "either"):
+            score -= 5
+        elif mode in ("online", "offline"):
+            score += 1
+        if available is not None:
+            low, high = item["budget"]
+            score += 2 if high <= available else 1 if low <= available else -2
+        if fields["experience"].lower().startswith("beginner"):
+            score += 1 if "low" in item["difficulty"]["en"].lower() else -1 if "high" in item["difficulty"]["en"].lower() else 0
+        scored.append((score, item))
+    scored.sort(key=lambda pair: -pair[0])
+    try: offset = max(0, int(data.get("offset", 0)))
+    except (TypeError, ValueError): offset = 0
+    limit = 6
+    page = scored[offset:offset + limit]
+    cost_prefix = {"en":"Pilot-test estimate", "hi":"शुरुआती परीक्षण का अनुमान", "hinglish":"Pilot test ka estimate"}[lang]
+    cost_suffix = {"en":"Not the full opening cost; local rent, permits, taxes and large equipment can add more.", "hi":"यह पूरा दुकान/कारोबार शुरू करने का खर्च नहीं है; किराया, अनुमति, टैक्स और बड़ी मशीन का खर्च अलग हो सकता है।", "hinglish":"Yeh full business opening cost nahi hai; local rent, permits, taxes aur bade equipment ka kharcha alag ho sakta hai."}[lang]
+    ideas = []
+    for _, item in page:
+        title = item["title"][lang]
+        ideas.append({"title":title,"problem":item["problem"][lang],"solution":item["solution"][lang],"target_audience":item["audience"][lang],"usp":item["usp"][lang],"resources":[item["needs"][lang]],"startup_cost":f"{cost_prefix}: ₹{item['budget'][0]:,}–₹{item['budget'][1]:,}. {cost_suffix}","revenue_model":item["revenue"][lang],"difficulty":item["difficulty"][lang],"growth_opportunities":item["growth"][lang],"idea_id":item["id"]})
+    notes = {"en":"Curated starter ideas, not proof of local demand. Cost bands are rough pilot estimates, not full opening budgets. The location field does not fetch live local prices or market data; compare local quotes and rules before spending.","hi":"ये चुनने के लिए शुरुआती विचार हैं, आपके इलाके की मांग का प्रमाण नहीं। खर्च केवल शुरुआती परीक्षण का मोटा अनुमान है, पूरा कारोबार खोलने का बजट नहीं। शहर डालने से लाइव स्थानीय दाम या बाज़ार डेटा नहीं आता; खर्च से पहले स्थानीय भाव और नियम जाँचें।","hinglish":"Yeh shortlist ke curated ideas hain, local demand ka proof nahi. Cost bands sirf rough pilot estimate hain, full business opening budget nahi. Location field live local prices ya market data fetch nahi karta; spend se pehle local quotes aur rules check karein."}
+    return jsonify({"ideas":ideas,"mode":"Curated India idea bank","language":lang,"note":notes[lang],"total":len(scored),"offset":offset,"next_offset":offset + len(ideas) if offset + len(ideas) < len(scored) else None})
 
 @app.route("/blueprint", methods=["POST"])
 def startup_blueprint():

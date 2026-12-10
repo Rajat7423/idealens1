@@ -6,7 +6,7 @@ let lastIdea = '';
 const languageSelect = document.getElementById('languageSelect');
 const lang = () => languageSelect.value;
 languageSelect.value = localStorage.getItem('idealens-language') || 'en';
-languageSelect.addEventListener('change', () => { localStorage.setItem('idealens-language', lang()); });
+languageSelect.addEventListener('change', () => { localStorage.setItem('idealens-language', lang()); renderIdeaBankLabels(); });
 input.addEventListener('input', () => count.textContent = input.value.length);
 btn.addEventListener('click', async () => {
   errorBox.textContent = '';
@@ -57,20 +57,37 @@ function renderFavorites(){
   favorites.forEach((idea,index)=>{const row=document.createElement('div');row.className='history-item';const name=document.createElement('span');name.className='history-name';name.textContent=idea.title;const remove=document.createElement('button');remove.className='favorite-remove';remove.textContent='×';remove.setAttribute('aria-label',`Remove ${idea.title}`);remove.onclick=()=>{const all=getFavorites();all.splice(index,1);localStorage.setItem(favoriteKey,JSON.stringify(all));renderFavorites()};row.append(name,remove);list.appendChild(row)});
 }
 renderFavorites();
-document.getElementById('generateBtn').addEventListener('click', async event=>{
-  const button=event.currentTarget, error=document.getElementById('generatorError'), container=document.getElementById('generatedIdeas');
-  error.textContent=''; container.replaceChildren(); button.disabled=true; button.innerHTML='Generating <span class="spinner"></span>';
+let ideaNextOffset=null;
+async function requestIdeas(append=false){
+  const button=document.getElementById('generateBtn'), more=document.getElementById('moreIdeasBtn'), error=document.getElementById('generatorError'), container=document.getElementById('generatedIdeas');
+  error.textContent='';if(!append){container.replaceChildren();ideaNextOffset=0;more.classList.add('hidden')}button.disabled=true;more.disabled=true;
+  const oldButton=button.innerHTML,oldMore=more.textContent;button.innerHTML='Finding ideas <span class="spinner"></span>';if(append)more.textContent='Loading more…';
   const fields={category:'genCategory',industry:'genIndustry',location:'genLocation',budget:'genBudget',skills:'genSkills',customers:'genCustomers'};
-  const payload={language:lang(),mode:document.getElementById('genMode').value,experience:document.getElementById('genExperience').value};
+  const payload={language:lang(),mode:document.getElementById('genMode').value,experience:document.getElementById('genExperience').value,offset:append?(ideaNextOffset||0):0};
   Object.entries(fields).forEach(([key,id])=>payload[key]=document.getElementById(id).value.trim());
   try{
     const response=await fetch('/generate-ideas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    const data=await response.json(); if(!response.ok||data.error)throw new Error(data.error||'Could not generate ideas.');
+    const data=await response.json();if(!response.ok||data.error)throw new Error(data.error||'Could not load ideas.');
     data.ideas.forEach(idea=>container.appendChild(ideaCard(idea)));
-    if(data.note){const note=document.createElement('p');note.className='tool-note';note.textContent=data.note;container.appendChild(note)}
+    document.getElementById('ideaBankNote').textContent=data.note||'';ideaNextOffset=data.next_offset;
+    more.classList.toggle('hidden',ideaNextOffset===null);more.textContent=lang()==='hi'?'6 और विचार दिखाएँ':lang()==='hinglish'?'6 aur ideas dikhayein':'Show 6 more ideas';
   }catch(e){error.textContent=e.message||'Please try again.'}
-  finally{button.disabled=false;button.innerHTML='Generate ideas <span>↗</span>'}
-});
+  finally{button.disabled=false;button.innerHTML=oldButton;more.disabled=false;if(append&&ideaNextOffset!==null)more.textContent=lang()==='hi'?'6 और विचार दिखाएँ':lang()==='hinglish'?'6 aur ideas dikhayein':'Show 6 more ideas';else if(append&&ideaNextOffset===null)more.textContent=oldMore}
+}
+document.getElementById('generateBtn').addEventListener('click',()=>requestIdeas(false));
+document.getElementById('moreIdeasBtn').addEventListener('click',()=>requestIdeas(true));
+document.querySelectorAll('[data-idea-filter]').forEach(chip=>chip.addEventListener('click',()=>{document.getElementById('genCategory').value=chip.dataset.ideaFilter;document.getElementById('genIndustry').value='';requestIdeas(false)}));
+function renderIdeaBankLabels(){
+  const labels={
+    en:{categories:['🤖 Robotics & machines','🍲 Food','🌱 Agriculture','🏨 Hotels & stays','⚙️ Manufacturing','🛠 Local services','📚 Education','♻️ Sustainability'],hint:'Pick a category or enter your budget and skills. You can browse without filling anything.',button:'Show ideas'},
+    hi:{categories:['🤖 रोबोटिक्स और मशीनें','🍲 खाना','🌱 खेती','🏨 होटल और ठहराव','⚙️ निर्माण','🛠 स्थानीय सेवाएँ','📚 शिक्षा','♻️ पर्यावरण'],hint:'श्रेणी चुनें या बजट और कौशल लिखें। खाली छोड़कर भी विचार देख सकते हैं।',button:'विचार दिखाएँ'},
+    hinglish:{categories:['🤖 Robotics & machines','🍲 Food','🌱 Farming','🏨 Hotels & stays','⚙️ Manufacturing','🛠 Local services','📚 Education','♻️ Sustainability'],hint:'Category choose karein ya budget aur skills likhein. Sab blank chhod kar bhi ideas dekh sakte hain.',button:'Ideas dikhayein'}
+  }[lang()];
+  document.querySelectorAll('[data-idea-filter]').forEach((chip,index)=>chip.textContent=labels.categories[index]);
+  document.getElementById('ideaBankHint').textContent=labels.hint;
+  const button=document.getElementById('generateBtn');if(!button.disabled)button.innerHTML=`${labels.button} <span>↗</span>`;
+}
+renderIdeaBankLabels();
 function ideaCard(idea){
   const card=document.createElement('article');card.className='generated-card';
   const title=document.createElement('h3');title.textContent=idea.title||'Business idea';card.appendChild(title);
