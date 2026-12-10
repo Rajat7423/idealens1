@@ -55,6 +55,45 @@ def blueprint_type(idea):
         return "machine"
     return "general"
 
+def romanize_hinglish(value):
+    """Write Hindi fallback copy in Roman script while leaving English words readable."""
+    consonants = {"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f"}
+    vowels = {"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o"}
+    matras = {"ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o"}
+    nukta_sounds = {"क":"q","ख":"kh","ग":"gh","ज":"z","ड":"r","ढ":"rh","फ":"f"}
+    def convert_token(token):
+        out=[]; i=0; inherent=False
+        while i < len(token):
+            ch=token[i]
+            if ch in consonants:
+                sound=consonants[ch]; next_index=i+1
+                if next_index < len(token) and token[next_index] == "़":
+                    sound=nukta_sounds.get(ch,sound); next_index+=1
+                out.append(sound); inherent=True
+                if next_index < len(token) and token[next_index] in matras:
+                    out.append(matras[token[next_index]]); inherent=False; i=next_index
+                elif next_index < len(token) and token[next_index] == "्":
+                    inherent=False; i=next_index
+            elif ch in vowels:
+                out.append(vowels[ch]); inherent=False
+            elif ch in ("ं","ँ"):
+                out.append("n"); inherent=False
+            elif ch == "ः":
+                out.append("h"); inherent=False
+            elif ch in ("़","्","‍","‌"):
+                pass
+            elif ch == "।":
+                out.append("."); inherent=False
+            else:
+                out.append(ch); inherent=False
+            i+=1
+        rendered="".join(out)
+        if inherent and rendered.endswith("a"):
+            rendered=rendered[:-1]
+        return rendered
+    # Translate Hindi-script chunks independently so punctuation and embedded English remain intact.
+    return re.sub(r"[\u0900-\u097f]+", lambda m: convert_token(m.group(0)), str(value))
+
 def clean_text(value, limit=5000):
     return re.sub(r'\s+', ' ', str(value or '')).strip()[:limit]
 
@@ -318,7 +357,7 @@ def startup_blueprint():
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError):
             pass
     # Offline plans are specific launch sequences, not live market research.
-    if lang == "hi":
+    if lang in ("hi", "hinglish"):
         common = {"what":"इसे आसान भाषा में समझें: पहले छोटा नमूना या छोटा परीक्षण करें। ग्राहक से बात करके पक्का करें कि वे इसे चाहते और इसके लिए भुगतान करना चाहते हैं। बड़ी मशीन या लंबा किराया बाद में तय करें।", "note":"खर्च के अनुमान बहुत मोटे हैं। शहर, जगह, क्षमता, सामान और काम बाहर करवाने से रकम बदलती है। खरीदने से पहले 3 सप्लायर से लिखित भाव लें। नियम और लाइसेंस आपके शहर और उत्पाद पर निर्भर हैं; स्थानीय विभाग से पुष्टि करें।"}
         plans = {
             "robotics": {"customer":"कारखाने, गोदाम या खेत जिन्हें एक दोहराया जाने वाला काम तेज़ या सुरक्षित करना है।", "first":"एक छोटा रोबोट जो सिर्फ़ एक काम करे, जैसे चीज़ उठाना, निरीक्षण करना या तय रास्ते पर चलना।", "resources":[("लैपटॉप और डिज़ाइन सॉफ़्टवेयर","रोबोट का आकार और जोड़ बनाने के लिए","शुरू में", "मौजूदा लैपटॉप से शुरू करें; प्रो लाइसेंस की कीमत अलग जाँचें"),("माइक्रोकंट्रोलर, मोटर, सेंसर और तार","रोबोट को चलाने और आसपास समझने के लिए","पहले नमूने के लिए","छोटे नमूने के पुर्ज़े लगभग ₹25,000–₹2 लाख; डिज़ाइन के अनुसार बदलेंगे"),("3D प्रिंटर या पार्ट बनाने वाला वर्कशॉप","बॉडी और जोड़ बनवाने के लिए","पहले किराये/बाहर से लें","अपनी मशीन खरीदने से पहले प्रति पार्ट भाव लें"),("सुरक्षा परीक्षण का सेटअप","रुकने, टकराने और भार की जाँच के लिए","पहले ग्राहक परीक्षण से पहले","सुरक्षा विशेषज्ञ की मदद का भाव लें")], "roadmap":[("काम चुनें","एक असली और महँगा ग्राहक काम चुनें",["10 कारखानों/ग्राहकों से पूछें कौन सा काम बार-बार होता है","आज वे इसे कैसे करते हैं और इससे कितना समय/नुकसान होता है, लिखें","एक काम और एक ग्राहक प्रकार तय करें"],"कम से कम 3 ग्राहक नमूना देखने या पायलट पर बात करने को तैयार हों"),("कागज़ पर डिज़ाइन","पहले काम करने लायक साधारण डिज़ाइन तय करें",["रोबोट का चित्र और आकार बनाएं","तय करें कितना वजन उठाना या कितनी दूर चलना है","जो पुर्ज़े बाहर बन सकते हैं उनकी सूची बनाएं"],"आवश्यक पुर्ज़े, अनुमान और परीक्षण तरीका लिखित हो"),("पहला नमूना","छोटा रोबोट बनाकर एक ही काम जाँचें",["सस्ते तैयार पुर्ज़ों से शुरू करें","बॉडी/फ्रेम बाहर से बनवाएं","एक सुरक्षित जगह में बार-बार चलाकर देखें"],"रोबोट तय काम लगातार करे और आप उसकी गलती समझ सकें"),("सुरक्षित पायलट","ग्राहक की जगह पर सीमित परीक्षण करें",["सुरक्षा जांच और आपातकाल में रोकने का तरीका जोड़ें","एक ग्राहक के साथ सीमित समय का पायलट लिखित करें","समय, खराबी और मदद की जरूरत दर्ज करें"],"ग्राहक लिखे कि समाधान उपयोगी था और अगला भुगतान वाला कदम क्या है"),("बेचना और सुधारना","मांग साबित होने के बाद ही उत्पादन बढ़ाएं",["पुर्ज़ों और मरम्मत की व्यवस्था बनाएं","स्थापना, प्रशिक्षण और सर्विस का शुल्क तय करें","हर ग्राहक से समस्या लेकर अगला संस्करण सुधारें"],"दोहराए जाने वाला ऑर्डर और मरम्मत संभालने का तरीका हो")], "money":[("पहले खर्च","एक नमूने के लिए पुर्ज़े, डिज़ाइन और बाहर से पार्ट बनवाने का खर्च रखें; पहले कम मात्रा खरीदें।"),("कमाई","मशीन बेचने, लगाने, प्रशिक्षण और मरम्मत के अलग-अलग दाम जाँचें।"),("बड़ा निवेश","वर्कशॉप या उत्पादन लाइन तभी लें जब पायलट/ऑर्डर दिखाएं कि कितनी यूनिट बिकेंगी।")], "risks":[("रोबोट काम न करे या असुरक्षित हो","पहले कम गति/कम भार में टेस्ट कराएं; विशेषज्ञ से सुरक्षा जाँच कराएं।"),("ग्राहक कीमत न दे","फैक्टरी में खरीदने वाले व्यक्ति से बजट और भुगतान की शर्त पहले पूछें।"),("हर ऑर्डर अलग निकले","पहला ग्राहक समूह छोटा रखें और एक जैसे काम पर ध्यान दें।")], "growth":["पहले एक काम में अच्छा बनें, फिर उसी ग्राहक के दूसरे काम के लिए रोबोट जोड़ें।","मरम्मत और नियमित सेवा से दोबारा कमाई बनाएं।"]},
@@ -342,7 +381,17 @@ def startup_blueprint():
     resources=[{"name":n,"purpose":why,"when_to_buy":when,"cost_estimate":cost} for n,why,when,cost in p["resources"]]
     money=[{"item":x,"explanation":y} for x,y in p["money"]]
     risks=[{"risk":x,"reduce_it":y} for x,y in p["risks"]]
-    return jsonify({"title":goal,"summary":labels["summary"],"what_this_means":labels["intro"],"customer":p["customer"],"first_version":p["first"],"resources":resources,"roadmap":roadmap_items,"money_plan":money,"risks":risks,"growth":p["growth"],"first_3_actions":labels["first3"],"images":BLUEPRINT_IMAGES[kind],"image_note":image_note[lang],"business_type":kind,"language":lang,"mode":"Step-by-step starter blueprint","note":common["note"]})
+    result={"title":goal,"summary":labels["summary"],"what_this_means":labels["intro"],"customer":p["customer"],"first_version":p["first"],"resources":resources,"roadmap":roadmap_items,"money_plan":money,"risks":risks,"growth":p["growth"],"first_3_actions":labels["first3"],"images":BLUEPRINT_IMAGES[kind],"image_note":image_note[lang],"business_type":kind,"language":lang,"mode":{"en":"Step-by-step starter blueprint","hi":"आपके काम का आसान रोडमैप","hinglish":"Aapke goal ka simple roadmap"}[lang],"note":common["note"]}
+    if lang == "hinglish":
+        def romanize_tree(value):
+            if isinstance(value, str): return romanize_hinglish(value)
+            if isinstance(value, list): return [romanize_tree(item) for item in value]
+            if isinstance(value, dict): return {key:romanize_tree(item) for key,item in value.items()}
+            return value
+        result=romanize_tree(result)
+        result["language"]="hinglish"
+        result["business_type"]=kind
+    return jsonify(result)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)

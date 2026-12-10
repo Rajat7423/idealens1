@@ -33,7 +33,7 @@ Open http://127.0.0.1:5000
 ## Languages
 Choose Simple English, हिन्दी or Hinglish from the header. Analysis findings, competitor prompts, pitch outlines, roadmaps, idea generation and mentor replies use the selected language. Favorites are stored in the current browser on that device; they are not synced across devices.
 
-The roadmap photographs are real Unsplash images used as visual references, with source and creator links shown in the app. They illustrate a type of business or equipment; they are not research about the user's local market. Planning costs are broad estimates and should be checked with local suppliers.
+The roadmap photographs are real Unsplash images used as visual references, with source and creator links shown in the app. They illustrate a type of business or equipment; they are not research about the user's local market. Planning costs are broad estimates and should be checked with local suppliers. Hinglish roadmap text is written in Roman script.
 
 ## Configuration
 - `SECRET_KEY`: set a long random value in production (Render generates one from the blueprint).
