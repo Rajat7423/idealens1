@@ -3,12 +3,16 @@ const count = document.getElementById('charCount');
 const btn = document.getElementById('analyzeBtn');
 const errorBox = document.getElementById('error');
 let lastIdea = '';
+const languageSelect = document.getElementById('languageSelect');
+const lang = () => languageSelect.value;
+languageSelect.value = localStorage.getItem('idealens-language') || 'en';
+languageSelect.addEventListener('change', () => { localStorage.setItem('idealens-language', lang()); });
 input.addEventListener('input', () => count.textContent = input.value.length);
 btn.addEventListener('click', async () => {
   errorBox.textContent = '';
   btn.disabled = true; btn.innerHTML = 'Analyzing <span class="spinner"></span>';
   try {
-    const res = await fetch('/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idea:input.value})});
+    const res = await fetch('/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idea:input.value, language:lang()})});
     const data = await res.json();
     if(data.error) throw new Error(data.error);
     lastIdea = input.value.trim();
@@ -44,6 +48,38 @@ async function loadHistory() {
 }
 loadHistory();
 
+const favoriteKey = 'idealens-favorites';
+function getFavorites(){try{return JSON.parse(localStorage.getItem(favoriteKey)||'[]')}catch{return []}}
+function renderFavorites(){
+  const list=document.getElementById('favoritesList'); list.replaceChildren();
+  const favorites=getFavorites();
+  if(!favorites.length){const empty=document.createElement('span');empty.className='muted small';empty.textContent='Save ideas you want to revisit.';list.appendChild(empty);return;}
+  favorites.forEach((idea,index)=>{const row=document.createElement('div');row.className='history-item';const name=document.createElement('span');name.className='history-name';name.textContent=idea.title;const remove=document.createElement('button');remove.className='favorite-remove';remove.textContent='×';remove.setAttribute('aria-label',`Remove ${idea.title}`);remove.onclick=()=>{const all=getFavorites();all.splice(index,1);localStorage.setItem(favoriteKey,JSON.stringify(all));renderFavorites()};row.append(name,remove);list.appendChild(row)});
+}
+renderFavorites();
+document.getElementById('generateBtn').addEventListener('click', async event=>{
+  const button=event.currentTarget, error=document.getElementById('generatorError'), container=document.getElementById('generatedIdeas');
+  error.textContent=''; container.replaceChildren(); button.disabled=true; button.innerHTML='Generating <span class="spinner"></span>';
+  const fields={category:'genCategory',industry:'genIndustry',location:'genLocation',budget:'genBudget',skills:'genSkills',customers:'genCustomers'};
+  const payload={language:lang(),mode:document.getElementById('genMode').value,experience:document.getElementById('genExperience').value};
+  Object.entries(fields).forEach(([key,id])=>payload[key]=document.getElementById(id).value.trim());
+  try{
+    const response=await fetch('/generate-ideas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await response.json(); if(!response.ok||data.error)throw new Error(data.error||'Could not generate ideas.');
+    data.ideas.forEach(idea=>container.appendChild(ideaCard(idea)));
+    if(data.note){const note=document.createElement('p');note.className='tool-note';note.textContent=data.note;container.appendChild(note)}
+  }catch(e){error.textContent=e.message||'Please try again.'}
+  finally{button.disabled=false;button.innerHTML='Generate ideas <span>↗</span>'}
+});
+function ideaCard(idea){
+  const card=document.createElement('article');card.className='generated-card';
+  const title=document.createElement('h3');title.textContent=idea.title||'Business idea';card.appendChild(title);
+  const fieldLabels={en:['Problem','Solution','Target customers','Why customers may choose it','What you need','Estimated startup cost','How it earns money','Difficulty','Growth opportunity'],hi:['समस्या','हल','लक्षित ग्राहक','ग्राहक इसे क्यों चुनें','ज़रूरी चीज़ें','अनुमानित शुरुआती खर्च','कमाई का तरीका','कठिनाई','बढ़ने का मौका'],hinglish:['Problem','Solution','Target customers','Customers aapko kyun chunein','Kya chahiye','Estimated starting cost','Earning kaise hogi','Difficulty','Growth opportunity']}[lang()];
+  const fields=fieldLabels.map((label,i)=>[label,[idea.problem,idea.solution,idea.target_audience,idea.usp,(idea.resources||[]).join(' · '),idea.startup_cost,idea.revenue_model,idea.difficulty,idea.growth_opportunities][i]]);
+  fields.forEach(([label,value])=>{if(!value)return;const section=document.createElement('p');const strong=document.createElement('b');strong.textContent=`${label}: `;section.append(strong,document.createTextNode(Array.isArray(value)?value.join(' · '):value));card.appendChild(section)});
+  const save=document.createElement('button');save.className='save-idea';save.textContent=getFavorites().some(x=>x.title===idea.title)?'Saved ✓':'☆ Save idea';save.onclick=()=>{const all=getFavorites();if(!all.some(x=>x.title===idea.title)){all.unshift(idea);localStorage.setItem(favoriteKey,JSON.stringify(all.slice(0,20)));renderFavorites()}save.textContent='Saved ✓'};card.appendChild(save);return card;
+}
+
 document.querySelectorAll('.tool-tab').forEach(tab => tab.addEventListener('click', () => {
   document.querySelectorAll('.tool-tab').forEach(x => x.classList.toggle('active', x === tab));
   document.querySelectorAll('.tool-panel').forEach(x => x.classList.toggle('hidden', x.id !== `panel-${tab.dataset.panel}`));
@@ -52,7 +88,7 @@ document.querySelectorAll('[data-action]').forEach(button => button.addEventList
   const action = button.dataset.action;
   const targetMap = {competitors:'competitorOutput', calculator:'calculatorOutput', pitch:'pitchOutput', roadmap:'roadmapOutput', mentor:'mentorOutput'};
   const output = document.getElementById(targetMap[action]); output.replaceChildren();
-  const payload = {idea: lastIdea || input.value.trim()};
+  const payload = {idea: lastIdea || input.value.trim(), language:lang()};
   if(action === 'competitors') payload.competitors = document.getElementById('competitorInput').value.split(',').map(x=>x.trim()).filter(Boolean);
   if(action === 'calculator') Object.assign(payload, {cost:document.getElementById('fixedCost').value, price:document.getElementById('unitPrice').value, variable:document.getElementById('unitCost').value});
   if(action === 'pitch') payload.audience = document.getElementById('pitchAudience').value;

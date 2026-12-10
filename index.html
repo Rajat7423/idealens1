@@ -14,17 +14,20 @@
     <a class="brand" href="/"><span class="brand-mark">◈</span><span>IDEA<span class="brand-light">LENS</span><small>IDEA INTELLIGENCE</small></span></a>
     <div class="side-label">WORKSPACE</div>
     <a class="nav active" href="/"><span>⌂</span> Overview</a>
+    <a class="nav" href="#generator"><span>✦</span> Idea generator</a>
     <a class="nav" href="#analyzer"><span>✳</span> Idea analyzer</a>
     <a class="nav" href="#results"><span>▤</span> Reports</a>
     <a class="nav" href="#toolkit"><span>⌘</span> Founder toolkit</a>
     <div class="side-label second">YOUR SPACE</div>
+    <div class="history-title">Saved ideas</div>
+    <div id="favoritesList" class="history-list"><span class="muted small">Save ideas you want to revisit.</span></div>
     <div class="history-title">Recent analyses</div>
     <div id="historyList" class="history-list"><span class="muted small">Your analyses will appear here.</span></div>
     <div class="sidebar-bottom"><div class="avatar">IL</div><div><b>Idea Explorer</b><small>Founder workspace</small></div><span class="online"></span></div>
   </aside>
 
   <main class="main">
-    <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-right"><span class="status-dot"></span> SYSTEM ONLINE <div class="top-avatar">R</div></div></header>
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="top-right"><label class="language-control" for="languageSelect">Language <select id="languageSelect" aria-label="Report language"><option value="en">Simple English</option><option value="hi">हिन्दी</option><option value="hinglish">Hinglish</option></select></label><span class="status-dot"></span> SYSTEM ONLINE <div class="top-avatar">R</div></div></header>
     <section class="hero">
       <div class="eyebrow"><span class="spark">✦</span> THINK BIGGER. BUILD SMARTER.</div>
       <h1>Every great idea<br>deserves a <em>clearer lens.</em></h1>
@@ -38,6 +41,24 @@
       <div class="metric-card"><div class="metric-icon purple">✳</div><div><small>ANALYSIS ENGINE</small><b>Multi-factor</b><span>Idea evaluation</span></div></div>
       <div class="metric-card"><div class="metric-icon blue">⌁</div><div><small>INSIGHT LAYERS</small><b>4 dimensions</b><span>Scored independently</span></div></div>
       <div class="metric-card"><div class="metric-icon green">↗</div><div><small>OUTPUT</small><b>Action plan</b><span>Clear next steps</span></div></div>
+    </section>
+
+    <section class="analyzer-section" id="generator">
+      <div class="section-heading"><div><div class="eyebrow">START WITH A SPARK</div><h2>Find a business idea that fits you.</h2><p>Share a few details and get three practical starting concepts. Cost ranges are estimates.</p></div></div>
+      <div class="analyzer-card generator-card">
+        <div class="field-row generator-fields">
+          <label>Category<input id="genCategory" placeholder="e.g. food, education, services"></label>
+          <label>Industry<input id="genIndustry" placeholder="e.g. local retail, healthcare"></label>
+          <label>Location<input id="genLocation" placeholder="e.g. Pune, India"></label>
+          <label>Available budget<input id="genBudget" placeholder="e.g. ₹50,000"></label>
+          <label>Your skills<input id="genSkills" placeholder="e.g. baking, sales, design"></label>
+          <label>Target customers<input id="genCustomers" placeholder="e.g. college students"></label>
+          <label>Online or offline<select id="genMode"><option>Either</option><option>Online</option><option>Offline</option></select></label>
+          <label>Experience<select id="genExperience"><option>Beginner</option><option>Some experience</option><option>Experienced</option></select></label>
+        </div>
+        <div class="input-foot"><span>Generate several options, then save the ones you want to explore.</span><button id="generateBtn" class="analyze-btn">Generate ideas <span>↗</span></button></div>
+        <div id="generatorError" class="error" role="alert"></div><div id="generatedIdeas" class="generated-ideas"></div>
+      </div>
     </section>
 
     <section class="analyzer-section" id="analyzer">
